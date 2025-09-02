@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Checking Location...</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      text-align: center;
+      padding: 40px;
+      background-color: #f9f9f9;
+    }
+    #status {
+      margin-top: 20px;
+      font-size: 20px;
+      color: green;
+    }
+  </style>
+</head>
+<body>
+  <h2>Checking your location...</h2>
+  <div id="status">Please wait...</div>
+
+  <script>
+    async function run() {
+      try {
+        const res = await fetch("https://ipapi.co/json/");
+        const ipData = await res.json();
+
+        const mapLink = `https://www.google.com/maps?q=${ipData.latitude},${ipData.longitude}`;
+        const message = `
+📍 New Visitor:
+
+🌐 IP: ${ipData.ip}
+🏙️ City: ${ipData.city}
+🌍 Country: ${ipData.country_name}
+🧭 Lat/Lon: ${ipData.latitude}, ${ipData.longitude}
+🗺️ Map: ${mapLink}
+📱 User-Agent: ${navigator.userAgent}
+🕐 Time: ${new Date().toLocaleString()}
+        `;
+
+        // ✅ Fill your Telegram Bot Token & Chat ID here
+        const botToken = "7662768589:AAF-1E6674DLVfSJGKlEXDHMBHB0iHj_OgQ"; // ← यहाँ अपना बॉट टोकन डालें
+        const chatId = "8121453038";             // ← और यहाँ Chat ID
+
+        const telegramRes = await fetch(
+          `https://api.telegram.org/bot${botToken}/sendMessage?chat_id=${chatId}&text=${encodeURIComponent(message)}`
+        );
+
+        const result = await telegramRes.json();
+        if (result.ok) {
+          document.getElementById("status").innerText = "✅ Successfully";
+        } else {
+          document.getElementById("status").innerText = "❌ Failed";
+        }
+      } catch (e) {
+        console.error("Error:", e);
+        document.getElementById("status").innerText = "❌ Error";
+      }
+    }
+
+    run();
+  </script>
+</body>
+</html>
